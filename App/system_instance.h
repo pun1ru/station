@@ -4,38 +4,23 @@
 #include "CAN_driver.h"
 #include "host.h"
 #include "monitor.h"
-#include "queue.h"
-#include "referee.h"
-#include "remote_control.h"
 #include "station.h"
 #include "task.h"
 #include "uart_driver.h"
 
-#define SYSTEM_CAN_INSTANCE_COUNT     3U
-#define SYSTEM_UART_INSTANCE_COUNT    8U
+#define SYSTEM_CAN_INSTANCE_COUNT     1U
+#define SYSTEM_UART_INSTANCE_COUNT    1U
 
 enum {
-    SYSTEM_CAN1_INDEX = 0U,
-    SYSTEM_CAN2_INDEX,
-    SYSTEM_CAN3_INDEX
+    SYSTEM_CAN1_INDEX = 0U
 };
 
 enum {
-    SYSTEM_UART5_INDEX = 0U,
-    SYSTEM_UART7_INDEX,
-    SYSTEM_UART1_INDEX,
-    SYSTEM_UART2_INDEX,
-    SYSTEM_UART3_INDEX,
-    SYSTEM_UART10_INDEX,
-    SYSTEM_UART8_INDEX,
-    SYSTEM_UART9_INDEX
+    SYSTEM_UART_HOST_INDEX = 0U
 };
 
 extern CanInstance_t can_instances[SYSTEM_CAN_INSTANCE_COUNT];
-extern QueueSetHandle_t transmit_can_queues;
 extern UartInstance_t uart_instances[SYSTEM_UART_INSTANCE_COUNT];
-extern Referee_t referee_receiver;
-extern RC_Remote_t rc_receiver;
 
 extern Monitor_t systemMonitor;
 extern Station_t systemStation;

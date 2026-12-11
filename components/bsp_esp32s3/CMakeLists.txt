@@ -7,15 +7,23 @@ idf_component_register(
         "${BSP_DIR}/Timer/bsp_timer.c"
         "${BSP_DIR}/CAN/CAN_driver.c"
         "${BSP_DIR}/UART/uart_driver.c"
+        "${BSP_DIR}/bsp_compat.c"
+        "${BSP_DIR}/BLE/bsp_ble.c"
+        "${BSP_DIR}/WIFI/bsp_wifi.c"
     INCLUDE_DIRS
         "${BSP_DIR}"
+        "${BSP_DIR}/.."
         "${BSP_DIR}/GPIO"
         "${BSP_DIR}/Timer"
         "${BSP_DIR}/CAN"
         "${BSP_DIR}/UART"
+        "${BSP_DIR}/freertos_compat"
+        "${BSP_DIR}/BLE"
+        "${BSP_DIR}/WIFI"
     REQUIRES
         esp_driver_gpio esp_driver_uart esp_driver_twai esp_timer
         esp_hw_support esp_common freertos log
+        bt esp_wifi esp_netif esp_event nvs_flash
     PRIV_REQUIRES
         esp_system
 )

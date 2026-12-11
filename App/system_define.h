@@ -3,9 +3,23 @@
 
 #include <stdint.h>
 
-#define SYSTEM_CPU_FREQUENCY_MHZ      480U
+#define SYSTEM_CPU_FREQUENCY_MHZ      240U
 
-/* 监控窗口与通信任务周期 */
+/* 硬件引脚与通信参数：板子接线改动时只改这里
+ * ESP32-S3 N16R8 不能用 GPIO26~37（Flash/PSRAM）、19/20（USB），0/3/45/46 是 strapping 脚 */
+#define SYSTEM_CAN_TX_PIN             4
+#define SYSTEM_CAN_RX_PIN             5
+#define SYSTEM_CAN_BITRATE            1000000U
+
+#define SYSTEM_HOST_UART_PORT         1      /* UART_NUM_1 */
+#define SYSTEM_HOST_UART_TX_PIN       17
+#define SYSTEM_HOST_UART_RX_PIN       18
+#define SYSTEM_HOST_UART_BAUDRATE     921600U
+
+#define SYSTEM_OUTPUT_COUNT           8U
+#define SYSTEM_OUTPUT_PINS            {6, 7, 8, 9, 10, 11, 12, 13}
+
+/* 监控窗口与通信任务周期，要求 CONFIG_FREERTOS_HZ=1000 */
 #define TASK_MONITOR_PERIOD_MS        100U
 #define TASK_MONITOR_LOOP_PERIOD_MS   2U
 #define TASK_CAN_MONITOR_PERIOD_MS    6U
@@ -17,12 +31,12 @@
 #define MONITOR_UART_TX_TIMEOUT_MS    20U
 #define MONITOR_STATION_TIMEOUT_MS    20U
 
-/* 任务栈按 StackType_t 计，数值乘以 4 为字节数 */
-#define TASK_MONITOR_STACK_SIZE       512U
-#define TASK_INIT_STACK_SIZE          512U
-#define TASK_CAN_TRANSMIT_STACK_SIZE  512U
-#define TASK_UART_TRANSMIT_STACK_SIZE 256U
-#define TASK_STATION_STACK_SIZE       1024U
+/* 任务栈单位是字节（ESP-IDF 的 xTaskCreate 按字节计，STM32 版是按 4 字节的字计） */
+#define TASK_MONITOR_STACK_SIZE       4096U
+#define TASK_INIT_STACK_SIZE          4096U
+#define TASK_CAN_TRANSMIT_STACK_SIZE  3072U
+#define TASK_UART_TRANSMIT_STACK_SIZE 3072U
+#define TASK_STATION_STACK_SIZE       6144U
 
 /* 监控和通信服务优先级高于普通应用任务，便于发现卡死并执行恢复 */
 #define TASK_MONITOR_PRIORITY         6U

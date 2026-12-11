@@ -1,3 +1,3 @@
 idf_component_register(SRCS "main.c"
                     INCLUDE_DIRS "."
-                    REQUIRES bsp_esp32s3)
+                    REQUIRES nvs_flash freertos log App bsp_esp32s3)

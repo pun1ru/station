@@ -1,18 +1,14 @@
 #include "system_task.h"
 
 #include "FreeRTOS.h"
-#include "WS2812.h"
 #include "comm_init.h"
 #include "monitor_actions.h"
-#include "station_rc.h"
 #include "system_define.h"
 #include "system_instance.h"
 #include "task.h"
 
 #define TASK_MONITOR_EVALUATE_DIVIDER   (TASK_MONITOR_PERIOD_MS / TASK_MONITOR_LOOP_PERIOD_MS)
 #define TASK_CAN_MONITOR_DIVIDER        (TASK_CAN_MONITOR_PERIOD_MS / TASK_MONITOR_LOOP_PERIOD_MS)
-#define TASK_MONITOR_BREATHE_PERIOD_MS  2000U
-#define TASK_MONITOR_BREATHE_GREEN      255U
 
 void MonitorTask(void *argument)
 {
@@ -23,8 +19,6 @@ void MonitorTask(void *argument)
 
     (void)argument;
     last_wake = xTaskGetTickCount();
-    WS2812_Breathe_Start(0U, TASK_MONITOR_BREATHE_GREEN, 0U,
-                         TASK_MONITOR_BREATHE_PERIOD_MS);
 
     for (;;)
     {
@@ -39,7 +33,6 @@ void MonitorTask(void *argument)
         if (++evaluate_divider >= TASK_MONITOR_EVALUATE_DIVIDER)
         {
             evaluate_divider = 0U;
-            WS2812_Breathe_Update();
             (void)Monitor_Evaluate(&systemMonitor);
             MonitorAction_Poll();
         }
@@ -82,26 +75,14 @@ void UartTransmitTask(void *argument)
 void StationTask(void *argument)
 {
     TickType_t last_wake;
-    StationRc_t stationRc;
 
     (void)argument;
-    Station_RcInit(&stationRc);
     last_wake = xTaskGetTickCount();
 
     for (;;)
     {
-        const uint32_t now_ms =
-            (uint32_t)(xTaskGetTickCount() * (TickType_t)portTICK_PERIOD_MS);
-        const bool rc_online =
-            RC_Remote_IsOnline(&rc_receiver, now_ms, RC_DBUS_ONLINE_TIMEOUT_MS) != 0U;
-        DT7RecData raw = {0};
-        DT7CmdData command = {0};
-        const bool rc_valid =
-            rc_online && RC_Remote_Read(&rc_receiver, &raw, &command) != 0U;
-
+        /* 没有遥控器：状态机停在 Station_Init 给的 STATION_PROTECTED，状态切换由后续的上位机或 BLE 指令接入 */
         Monitor_CycleBegin(station_heartbeat);
-        (void)Station_RcSync(&systemStation, &stationRc, rc_valid,
-                             rc_valid ? &command : NULL);
         Station_Run(&systemStation);
         Monitor_CycleEnd(station_heartbeat);
         Monitor_Heartbeat(station_heartbeat);

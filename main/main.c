@@ -1,45 +1,63 @@
-#include <stdio.h>
+#include "esp_log.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "nvs_flash.h"
 
-#include "bsp_timer.h"
-#include "bsp_gpio.h"
-#include "CAN_driver.h"
-#include "uart_driver.h"
+#include "bsp_ble.h"
+#include "bsp_wifi.h"
+#include "system_define.h"
+#include "task_init.h"
 
-/* 临时冒烟测试：只为确认 BSP 四个模块能编译并链接，引脚号为占位，接线后再改 */
-static UART_HandleTypeDef huart1 = {
-    .port = UART_NUM_1, .tx_pin = GPIO_NUM_17, .rx_pin = GPIO_NUM_18, .baudrate = 115200,
-};
-static UartInstance_t uart1 = { .huart = &huart1 };
+static const char *TAG = "station";
 
-static FDCAN_HandleTypeDef hcan1 = {
-    .tx_pin = GPIO_NUM_4, .rx_pin = GPIO_NUM_5, .bitrate = 1000000,
-};
-static CanInstance_t can_instances[1] = { { .can = &hcan1 } };
+/* 蓝牙和 WiFi 默认关闭：先确认 CAN、UART 正常，再改成 1 打开。
+ * WiFi 账号密码不要写进源码提交，下面只留占位。 */
+#define STATION_ENABLE_BLE   0
+#define STATION_ENABLE_WIFI  0
+#define STATION_WIFI_SSID    ""
+#define STATION_WIFI_PASSWORD ""
 
-static void on_uart_rx(void *ctx, const uint8_t *data, uint16_t size)
+static void on_ble_receive(void *context, const uint8_t *data, uint16_t size)
 {
-    (void)ctx; (void)data; (void)size;
+    (void)context; (void)data; (void)size;
+}
+
+static void on_wifi_state(void *context, BSP_WiFi_State_t state, uint32_t ip)
+{
+    (void)context;
+    ESP_LOGI(TAG, "wifi state %d ip 0x%08lx", (int)state, (unsigned long)ip);
 }
 
 void app_main(void)
 {
-    const BSP_GPIO_Pin_t led = { .num = GPIO_NUM_2 };
-    const BSP_GPIO_Config_t led_cfg = {
-        .pin = led, .mode = GPIO_MODE_OUTPUT, .pull = GPIO_FLOATING, .intr = GPIO_INTR_DISABLE,
-    };
-    uint32_t cnt = 0;
+    /* WiFi 校准数据和 BLE 配对信息都存在 NVS，必须先初始化 */
+    esp_err_t err = nvs_flash_init();
+    if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        ESP_ERROR_CHECK(nvs_flash_erase());
+        err = nvs_flash_init();
+    }
+    ESP_ERROR_CHECK(err);
 
-    BSP_Timer_Init(0);
-    (void)BSP_GPIO_Init(&led_cfg);
+#if STATION_ENABLE_BLE
+    {
+        const BSP_BLE_Config_t ble = { .device_name = "station", .on_receive = on_ble_receive };
+        if (BSP_BLE_Init(&ble) != BSP_OK) {
+            ESP_LOGE(TAG, "BLE init failed");
+        }
+    }
+#endif
+#if STATION_ENABLE_WIFI
+    {
+        const BSP_WiFi_Config_t wifi = { .ssid = STATION_WIFI_SSID, .password = STATION_WIFI_PASSWORD, .on_state = on_wifi_state };
+        if (BSP_WiFi_Init(&wifi) != BSP_OK) {
+            ESP_LOGE(TAG, "WiFi init failed");
+        }
+    }
+#endif
 
-    UART_Register(&uart1);
-    (void)UART_BindRx(&uart1, on_uart_rx, NULL, NULL);
-    UART_StartReceive(&uart1);
-
-    CAN_RegisterInstances(can_instances, 1);
-    (void)CANTransmit_QueueInit();
-    can_bsp_init();
-
-    BSP_GPIO_Toggle(&led);
-    printf("dt=%f t=%f\n", BSP_Timer_GetDeltaT(&cnt), BSP_Timer_GetTimeline_ms());
+    /* 与原工程一致：由 InitTask 完成整板初始化后自行删除 */
+    if (xTaskCreate(InitTask, "InitTask", TASK_INIT_STACK_SIZE, NULL,
+                    TASK_INIT_PRIORITY, NULL) != pdPASS) {
+        ESP_LOGE(TAG, "InitTask create failed");
+    }
 }

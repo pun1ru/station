@@ -2,7 +2,6 @@
 
 #include "FreeRTOS.h"
 #include "base_init.h"
-#include "bsp_buzzer.h"
 #include "comm_init.h"
 #include "ipc_init.h"
 #include "module_init.h"
@@ -47,7 +46,5 @@ void InitTask(void *argument)
 {
     (void)argument;
     Board_Init();
-    /* 蜂鸣含 vTaskDelay，不能放进临界区 */
-    Buzzer_BeepOnce();
     vTaskDelete(NULL);
 }

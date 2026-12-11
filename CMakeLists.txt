@@ -4,5 +4,8 @@
 # CMakeLists in this exact order for cmake to work correctly
 cmake_minimum_required(VERSION 3.16)
 
+# App 层放在工程根目录，作为额外组件加入构建
+set(EXTRA_COMPONENT_DIRS ${CMAKE_CURRENT_LIST_DIR}/App)
+
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 project(station)
