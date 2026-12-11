@@ -9,5 +9,6 @@ void Base_Init(void)
 {
     BSP_Timer_Init(SYSTEM_CPU_FREQUENCY_MHZ);
     configASSERT(BSP_WS2812_Init() == BSP_OK);
+    configASSERT(BSP_WS2812_SetColor(0U, 32U, 0U) == BSP_OK);
     Output_Init();
 }

@@ -26,11 +26,12 @@
     "--compile-commands-dir=e:\\Embedded\\ESP32project\\station\\station\\build"
   ],
   "idf.currentSetup": "E:\\Embedded\\ESP32project\\.espressif\\v6.1\\esp-idf",
-  "idf.flashType": "DFU",
+  "idf.flashType": "UART",
   "idf.openOcdConfigs": [
     "board/esp32s3-builtin.cfg"
   ],
   "idf.customExtraVars": {
     "IDF_TARGET": "esp32s3"
-  }
+  },
+  "idf.port": "COM7"
 }
