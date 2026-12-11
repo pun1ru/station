@@ -1,6 +1,7 @@
 #include "system_task.h"
 
 #include "FreeRTOS.h"
+#include "ble_link.h"
 #include "comm_init.h"
 #include "monitor_actions.h"
 #include "system_define.h"
@@ -67,6 +68,9 @@ void UartTransmitTask(void *argument)
     {
         UART_MonitorPoll();
         Comm_ProcessUartTransmit();
+#if SYSTEM_ENABLE_BLE
+        BleLink_Process();
+#endif
         Monitor_Heartbeat(uart_tx_heartbeat);
         vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(TASK_UART_TRANSMIT_PERIOD_MS));
     }

@@ -16,6 +16,11 @@
 #define SYSTEM_HOST_UART_RX_PIN       18
 #define SYSTEM_HOST_UART_BAUDRATE     921600U
 
+/* 蓝牙上位机链路：设为 0 则不启动蓝牙。上报频率 = 1000 / (2 ms * 分频) = 20 Hz，约 4 KB/s，BLE 带不动串口的 100 Hz */
+#define SYSTEM_ENABLE_BLE             1
+#define SYSTEM_BLE_DEVICE_NAME        "station"
+#define SYSTEM_BLE_STATE_DIVIDER      25U
+
 #define SYSTEM_OUTPUT_COUNT           8U
 #define SYSTEM_OUTPUT_PINS            {6, 7, 8, 9, 10, 11, 12, 13}
 

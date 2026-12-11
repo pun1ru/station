@@ -2,6 +2,7 @@
 
 #include "FreeRTOS.h"
 #include "base_init.h"
+#include "ble_link.h"
 #include "comm_init.h"
 #include "ipc_init.h"
 #include "module_init.h"
@@ -38,6 +39,9 @@ void Board_Init(void)
     Comm_Register();
     Motor_Init();
     Module_Init();
+#if SYSTEM_ENABLE_BLE
+    BleLink_Init();
+#endif
     Board_TaskCreate();
     Comm_Start();
 }

@@ -3,30 +3,25 @@
 #include "freertos/task.h"
 #include "nvs_flash.h"
 
-#include "bsp_ble.h"
 #include "bsp_wifi.h"
 #include "system_define.h"
 #include "task_init.h"
 
 static const char *TAG = "station";
 
-/* 蓝牙和 WiFi 默认关闭：先确认 CAN、UART 正常，再改成 1 打开。
+/* WiFi 默认关闭，改成 1 打开。蓝牙由 App 的 BleLink 启动，开关在 system_define.h。
  * WiFi 账号密码不要写进源码提交，下面只留占位。 */
-#define STATION_ENABLE_BLE   0
 #define STATION_ENABLE_WIFI  0
 #define STATION_WIFI_SSID    ""
 #define STATION_WIFI_PASSWORD ""
 
-static void on_ble_receive(void *context, const uint8_t *data, uint16_t size)
-{
-    (void)context; (void)data; (void)size;
-}
-
+#if STATION_ENABLE_WIFI
 static void on_wifi_state(void *context, BSP_WiFi_State_t state, uint32_t ip)
 {
     (void)context;
     ESP_LOGI(TAG, "wifi state %d ip 0x%08lx", (int)state, (unsigned long)ip);
 }
+#endif
 
 void app_main(void)
 {
@@ -38,14 +33,6 @@ void app_main(void)
     }
     ESP_ERROR_CHECK(err);
 
-#if STATION_ENABLE_BLE
-    {
-        const BSP_BLE_Config_t ble = { .device_name = "station", .on_receive = on_ble_receive };
-        if (BSP_BLE_Init(&ble) != BSP_OK) {
-            ESP_LOGE(TAG, "BLE init failed");
-        }
-    }
-#endif
 #if STATION_ENABLE_WIFI
     {
         const BSP_WiFi_Config_t wifi = { .ssid = STATION_WIFI_SSID, .password = STATION_WIFI_PASSWORD, .on_state = on_wifi_state };

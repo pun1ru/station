@@ -2,6 +2,7 @@
 idf_component_register(
     SRCS
         "base_init.c"
+        "ble_link.c"
         "comm_init.c"
         "ipc_init.c"
         "module_init.c"
