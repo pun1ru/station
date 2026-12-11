@@ -1,6 +1,6 @@
 #include <stdio.h>
 
-#include "bsp_dwt.h"
+#include "bsp_timer.h"
 #include "bsp_gpio.h"
 #include "CAN_driver.h"
 #include "uart_driver.h"
@@ -29,7 +29,7 @@ void app_main(void)
     };
     uint32_t cnt = 0;
 
-    DWT_Init(0);
+    BSP_Timer_Init(0);
     (void)BSP_GPIO_Init(&led_cfg);
 
     UART_Register(&uart1);
@@ -41,5 +41,5 @@ void app_main(void)
     can_bsp_init();
 
     BSP_GPIO_Toggle(&led);
-    printf("dt=%f t=%f\n", DWT_GetDeltaT(&cnt), DWT_GetTimeline_ms());
+    printf("dt=%f t=%f\n", BSP_Timer_GetDeltaT(&cnt), BSP_Timer_GetTimeline_ms());
 }

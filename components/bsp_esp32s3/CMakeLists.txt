@@ -4,13 +4,13 @@ set(BSP_DIR ${CMAKE_CURRENT_LIST_DIR}/../LibSE/BSP/ESP32S3)
 idf_component_register(
     SRCS
         "${BSP_DIR}/GPIO/bsp_gpio.c"
-        "${BSP_DIR}/DWT/bsp_dwt.c"
+        "${BSP_DIR}/Timer/bsp_timer.c"
         "${BSP_DIR}/CAN/CAN_driver.c"
         "${BSP_DIR}/UART/uart_driver.c"
     INCLUDE_DIRS
         "${BSP_DIR}"
         "${BSP_DIR}/GPIO"
-        "${BSP_DIR}/DWT"
+        "${BSP_DIR}/Timer"
         "${BSP_DIR}/CAN"
         "${BSP_DIR}/UART"
     REQUIRES
