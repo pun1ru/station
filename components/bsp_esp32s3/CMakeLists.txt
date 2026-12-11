@@ -10,6 +10,7 @@ idf_component_register(
         "${BSP_DIR}/bsp_compat.c"
         "${BSP_DIR}/BLE/bsp_ble.c"
         "${BSP_DIR}/WIFI/bsp_wifi.c"
+        "${BSP_DIR}/WS2812/bsp_ws2812.c"
     INCLUDE_DIRS
         "${BSP_DIR}"
         "${BSP_DIR}/.."
@@ -20,8 +21,9 @@ idf_component_register(
         "${BSP_DIR}/freertos_compat"
         "${BSP_DIR}/BLE"
         "${BSP_DIR}/WIFI"
+        "${BSP_DIR}/WS2812"
     REQUIRES
-        esp_driver_gpio esp_driver_uart esp_driver_twai esp_timer
+        esp_driver_gpio esp_driver_uart esp_driver_twai esp_driver_rmt esp_timer
         esp_hw_support esp_common freertos log
         bt esp_wifi esp_netif esp_event nvs_flash
     PRIV_REQUIRES
