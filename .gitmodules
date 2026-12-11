@@ -1,0 +1,4 @@
+[submodule "components/LibSE"]
+	path = components/LibSE
+	url = https://github.com/pun1ru/LibSE.git
+	branch = main

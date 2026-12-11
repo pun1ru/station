@@ -1,0 +1,21 @@
+# LibSE 子模块里 BSP/ESP32S3 的 ESP-IDF 组件包装，不改动子模块根目录
+set(BSP_DIR ${CMAKE_CURRENT_LIST_DIR}/../LibSE/BSP/ESP32S3)
+
+idf_component_register(
+    SRCS
+        "${BSP_DIR}/GPIO/bsp_gpio.c"
+        "${BSP_DIR}/DWT/bsp_dwt.c"
+        "${BSP_DIR}/CAN/CAN_driver.c"
+        "${BSP_DIR}/UART/uart_driver.c"
+    INCLUDE_DIRS
+        "${BSP_DIR}"
+        "${BSP_DIR}/GPIO"
+        "${BSP_DIR}/DWT"
+        "${BSP_DIR}/CAN"
+        "${BSP_DIR}/UART"
+    REQUIRES
+        esp_driver_gpio esp_driver_uart esp_driver_twai esp_timer
+        esp_hw_support esp_common freertos log
+    PRIV_REQUIRES
+        esp_system
+)
