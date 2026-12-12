@@ -11,6 +11,7 @@ idf_component_register(
         "${LIBSE}/Module/Station/station_jointctrl.c"
         "${LIBSE}/Module/Station/station_kinematics.c"
         "${LIBSE}/Module/Host/host.c"
+        "${LIBSE}/Module/Host/host_station.c"
         "${LIBSE}/Module/Monitor/monitor.c"
         "${LIBSE}/Module/Arm/arm_dynamics.c"
         "${LIBSE}/Algorithm/Kinematics/dh.c"
@@ -37,3 +38,5 @@ idf_component_register(
 # 这些源码按 Keil/ARM 工程写成，IDF 的 -Werror 会把它们的告警当错误。
 # 对本组件放宽为只提示，告警仍会显示在编译输出里。
 target_compile_options(${COMPONENT_LIB} PRIVATE -Wno-error)
+
+target_compile_definitions(${COMPONENT_LIB} PUBLIC HOST_STATION_ONLY=1)
