@@ -1,7 +1,6 @@
 #include "system_task.h"
 
 #include "FreeRTOS.h"
-#include "ble_link.h"
 #include "comm_init.h"
 #include "monitor_actions.h"
 #include "system_define.h"
@@ -57,7 +56,7 @@ void CanTransmitTask(void *argument)
     }
 }
 
-void UartTransmitTask(void *argument)
+void HostTransmitTask(void *argument)
 {
     TickType_t last_wake;
 
@@ -66,18 +65,15 @@ void UartTransmitTask(void *argument)
 
     for (;;)
     {
-        UART_MonitorPoll();
-        Comm_ProcessUartTransmit();
-#if SYSTEM_ENABLE_BLE
-        BleLink_Process();
-#endif
-        Monitor_Heartbeat(uart_tx_heartbeat);
-        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(TASK_UART_TRANSMIT_PERIOD_MS));
+        Comm_ProcessHostTransmit();
+        Monitor_Heartbeat(host_tx_heartbeat);
+        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(TASK_HOST_TRANSMIT_PERIOD_MS));
     }
 }
 
 void StationTask(void *argument)
 {
+    HostStationControl_t control = {0};
     TickType_t last_wake;
 
     (void)argument;
@@ -85,8 +81,12 @@ void StationTask(void *argument)
 
     for (;;)
     {
-        /* 没有遥控器：状态机停在 Station_Init 给的 STATION_PROTECTED，状态切换由后续的上位机或 BLE 指令接入 */
         Monitor_CycleBegin(station_heartbeat);
+#if SYSTEM_ENABLE_BLE
+        Host_StationSync(&control, &systemStation, &hostInstance, &bleHost, false);
+#else
+        Host_StationSync(&control, &systemStation, &hostInstance, NULL, false);
+#endif
         Station_Run(&systemStation);
         Monitor_CycleEnd(station_heartbeat);
         Monitor_Heartbeat(station_heartbeat);

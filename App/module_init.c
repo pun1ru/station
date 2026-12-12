@@ -9,6 +9,7 @@
 #include "system_instance.h"
 
 #include <stddef.h>
+#include <stdlib.h>
 
 /*--------------------------------------Station--------------------------------------*/
 /*
@@ -63,13 +64,13 @@ static const MonitorTaskConfig_t monitorTasks[] =
         .heartbeat = &can_tx_heartbeat,
     },
     {
-        .name = "UART TX",
-        .task_handle = &UartTransmitTaskHandle,
-        .period_ms = TASK_UART_TRANSMIT_PERIOD_MS,
-        .timeout_ms = MONITOR_UART_TX_TIMEOUT_MS,
+        .name = "Host TX",
+        .task_handle = &HostTransmitTaskHandle,
+        .period_ms = TASK_HOST_TRANSMIT_PERIOD_MS,
+        .timeout_ms = MONITOR_HOST_TX_TIMEOUT_MS,
         .on_event = MonitorAction_OnTaskEvent,
         .context = NULL,
-        .heartbeat = &uart_tx_heartbeat,
+        .heartbeat = &host_tx_heartbeat,
     },
     {
         .name = "Station",
@@ -95,7 +96,9 @@ static void Module_MonitorInit(void)
             .tasks = monitorTasks,
         },
     };
-    configASSERT(Monitor_Init(&systemMonitor, &config) == pdPASS);
+    if (Monitor_Init(&systemMonitor, &config) != pdPASS) {
+        abort();
+    }
 }
 
 static void Module_StationInit(void)
@@ -104,6 +107,7 @@ static void Module_StationInit(void)
     {
         .periph =
         {
+            .relay = &gpio_instances[SYSTEM_RELAY_INDEX],
             .can =
             {
                 [STATION_J0] = &can_instances[STATION_DEFAULT_CAN_INDEX],
@@ -175,13 +179,12 @@ static void Module_StationInit(void)
     };
     const bool stationReady = Station_Init(&systemStation, &config);
 
-    configASSERT(stationReady);
-    (void)stationReady;
+    if (!stationReady) {
+        abort();
+    }
 }
 
 /*--------------------------------------上位机--------------------------------------*/
-/* 协议同 smallOrange：收发共用 UART_HOST，发送任务周期调 Host_Transmit，接收中断只校验并入队。
- * 目前只上报 3 关节状态并响应参数读取，不接受串口下发目标或力矩。 */
 static void Module_HostInit(void)
 {
     const HostConfig_t config =
@@ -190,8 +193,17 @@ static void Module_HostInit(void)
         .param = {.state_divider = HOST_STATE_DIVIDER},
     };
 
-    Host_Init(&hostInstance, &config, &systemStation);
-    configASSERT(Host_BindUart(&hostInstance) == pdPASS);
+    Host_InitStation(&hostInstance, &config, &systemStation);
+#if SYSTEM_ENABLE_BLE
+    const HostConfig_t ble_config = {
+        .periph = {.link = &bleLink},
+        .param = {.state_divider = SYSTEM_BLE_STATE_DIVIDER},
+    };
+    Host_InitStation(&bleHost, &ble_config, &systemStation);
+#endif
+    if (Host_BindUart(&hostInstance) != pdPASS) {
+        abort();
+    }
 }
 
 void Module_Init(void)

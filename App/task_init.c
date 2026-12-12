@@ -2,7 +2,6 @@
 
 #include "FreeRTOS.h"
 #include "base_init.h"
-#include "ble_link.h"
 #include "comm_init.h"
 #include "ipc_init.h"
 #include "module_init.h"
@@ -25,8 +24,8 @@ static void Board_TaskCreate(void)
                 TASK_MONITOR_PRIORITY, &MonitorTaskHandle);
     xTaskCreate(CanTransmitTask, "CanTransmitTask", TASK_CAN_TRANSMIT_STACK_SIZE, NULL,
                 TASK_CAN_TRANSMIT_PRIORITY, &CanTransmitTaskHandle);
-    xTaskCreate(UartTransmitTask, "UartTransmitTask", TASK_UART_TRANSMIT_STACK_SIZE, NULL,
-                TASK_UART_TRANSMIT_PRIORITY, &UartTransmitTaskHandle);
+    xTaskCreate(HostTransmitTask, "HostTransmitTask", TASK_HOST_TRANSMIT_STACK_SIZE, NULL,
+                TASK_HOST_TRANSMIT_PRIORITY, &HostTransmitTaskHandle);
     xTaskCreate(StationTask, "StationTask", TASK_STATION_STACK_SIZE, NULL,
                 TASK_STATION_PRIORITY, &StationTaskHandle);
 }
@@ -39,9 +38,6 @@ void Board_Init(void)
     Comm_Register();
     Motor_Init();
     Module_Init();
-#if SYSTEM_ENABLE_BLE
-    BleLink_Init();
-#endif
     Board_TaskCreate();
     Comm_Start();
 }

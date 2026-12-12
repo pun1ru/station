@@ -2,13 +2,11 @@
 idf_component_register(
     SRCS
         "base_init.c"
-        "ble_link.c"
         "comm_init.c"
         "ipc_init.c"
         "module_init.c"
         "monitor_actions.c"
         "motor_init.c"
-        "output_init.c"
         "system_instance.c"
         "system_task.c"
         "task_init.c"
